@@ -322,6 +322,7 @@ def main() -> None:
             "schema": "docmind-rag-evaluation-v1",
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "revision": _git_revision(),
+            "head_revision": os.getenv("EVIDENCE_HEAD_SHA") or _git_revision(),
             "ci_run": os.getenv("GITHUB_RUN_ID"),
             "python": platform.python_version(),
             "dataset": {

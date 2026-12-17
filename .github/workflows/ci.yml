@@ -45,6 +45,8 @@ jobs:
       - run: pytest
       - name: RAG evaluation
         working-directory: ${{ github.workspace }}
+        env:
+          EVIDENCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python scripts/evaluate_rag.py --report evidence/rag-evaluation.json
       - name: Retain RAG evaluation evidence
         if: always()
@@ -144,6 +146,8 @@ jobs:
         run: npx playwright test
       - name: Record evidence manifest
         if: always()
+        env:
+          EVIDENCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p apps/web/test-results
           python3 - <<'PY' > apps/web/test-results/portfolio-manifest.json
@@ -162,6 +166,7 @@ jobs:
           print(json.dumps({
               "schema": "docmind-portfolio-evidence-v1",
               "revision": os.environ["GITHUB_SHA"],
+              "head_revision": os.environ["EVIDENCE_HEAD_SHA"],
               "ref": os.environ["GITHUB_REF"],
               "ci_run": f"{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}",
               "providers": {key.lower(): env.get(key) for key in (

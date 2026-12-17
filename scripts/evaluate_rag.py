@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 import asyncio
+import hashlib
 import json
 import os
+import platform
+import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,8 +38,29 @@ def _ratio(numerator: int, denominator: int) -> float:
     return numerator / denominator if denominator else 0.0
 
 
+def _git_revision() -> str:
+    if os.getenv("GITHUB_SHA"):
+        return os.environ["GITHUB_SHA"]
+    try:
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        return f"{revision}-dirty" if dirty else revision
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
 def main() -> None:
-    payload = json.loads((ROOT / "scripts" / "evaluation_dataset.json").read_text())
+    parser = argparse.ArgumentParser(description="Evaluate DocMind retrieval and citations.")
+    parser.add_argument("--report", type=Path, help="Write a versioned JSON evidence report here.")
+    args = parser.parse_args()
+
+    dataset_path = ROOT / "scripts" / "evaluation_dataset.json"
+    dataset_bytes = dataset_path.read_bytes()
+    payload = json.loads(dataset_bytes)
     documents = payload["documents"]
     cases = payload["cases"]
 
@@ -125,6 +151,7 @@ def main() -> None:
     unsupported_without_abstention = 0
     failed_required_abstentions: list[str] = []
     failed_required_citations: list[str] = []
+    case_reports: list[dict[str, object]] = []
 
     for case in cases:
         workspace = workspaces[case["workspace"]]
@@ -192,6 +219,30 @@ def main() -> None:
                 else:
                     print(f"required_citation_verified={case['id']}")
 
+        page_of = {
+            (document.id, chunk.page_start): item for item, (document, chunk) in seeded.items()
+        }
+        case_reports.append(
+            {
+                "id": case["id"],
+                "question": case["question"],
+                "held_out": case.get("held_out", False),
+                "cross_language": case.get("cross_language", False),
+                "expected_pages": expected_ids,
+                "top_hit": page_of.get(hit_sources[0]) if hit_sources else None,
+                "cited_pages": sorted(
+                    page_of.get((c.document_id, c.page_number), "unknown")
+                    for c in rag_result.citations
+                ),
+                "cited_expected_page": bool(
+                    expected_sources
+                    and expected_sources
+                    & {(c.document_id, c.page_number) for c in rag_result.citations}
+                ),
+                "abstained": not rag_result.citations,
+            }
+        )
+
     primary = workspaces["primary"]
     canary_hits = asyncio.run(
         RetrievalService(db, embedder).search(
@@ -223,6 +274,11 @@ def main() -> None:
     print(f"source_coverage={source_coverage:.3f}")
     print("workspace_isolation=1.000")
     print(f"evaluated_cases={len(cases)}")
+    cross_language = [row for row in case_reports if row["cross_language"]]
+    cross_language_citation_rate = _ratio(
+        sum(1 for row in cross_language if row["cited_expected_page"]), len(cross_language)
+    )
+    print(f"cross_language_citation_rate={cross_language_citation_rate:.3f} ({len(cross_language)} cases)")
 
     thresholds = {
         "retrieval_accuracy": float(os.getenv("RAG_EVAL_MIN_RETRIEVAL", "0.70")),
@@ -261,6 +317,41 @@ def main() -> None:
         )
 
     db.close()
+    if args.report:
+        report = {
+            "schema": "docmind-rag-evaluation-v1",
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "revision": _git_revision(),
+            "ci_run": os.getenv("GITHUB_RUN_ID"),
+            "python": platform.python_version(),
+            "dataset": {
+                "path": str(dataset_path.relative_to(ROOT)),
+                "sha256": hashlib.sha256(dataset_bytes).hexdigest(),
+                "documents": len(documents),
+                "cases": len(cases),
+            },
+            "providers": {
+                "embedding": f"{embedder.name}/{embedder.model}",
+                "llm": "mock/mock-grounded-v1",
+                "reranker": "none",
+            },
+            "metrics": {
+                "retrieval_accuracy": retrieval_accuracy,
+                "citation_accuracy": citation_accuracy,
+                "supported_citation_rate": supported_citation_rate,
+                "cross_language_citation_rate": cross_language_citation_rate,
+                "unsupported_claim_rate": unsupported_claim_rate,
+                "mrr": mrr,
+                "source_coverage": source_coverage,
+                "workspace_isolation": 1.0,
+            },
+            "thresholds": thresholds,
+            "failures": failures,
+            "cases": case_reports,
+        }
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        print(f"report={args.report}")
     if failures:
         raise SystemExit("RAG evaluation thresholds failed: " + "; ".join(failures))
 

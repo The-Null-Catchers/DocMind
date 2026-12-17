@@ -178,7 +178,7 @@ DocMind never trusts arbitrary citation text emitted by a model. Source markers 
 ## Evaluation
 
 ```bash
-python scripts/evaluate_rag.py
+python scripts/evaluate_rag.py --report evidence/rag-evaluation.json
 ```
 
 The evaluator uses synthetic, redistributable bilingual content and reports:
@@ -186,6 +186,8 @@ The evaluator uses synthetic, redistributable bilingual content and reports:
 ```text
 retrieval_accuracy
 citation_accuracy
+supported_citation_rate
+cross_language_citation_rate
 unsupported_claim_rate
 mrr
 source_coverage
@@ -193,7 +195,7 @@ workspace_isolation
 evaluated_cases
 ```
 
-Coverage includes English, Arabic, mixed/cross-language retrieval, exact-phrase lookup, contradictory multi-document retrieval, unsupported/no-source behavior, and workspace-isolation canaries.
+Coverage includes English, Arabic, mixed/cross-language retrieval, exact-phrase lookup, contradictory multi-document retrieval, unsupported/no-source behavior, and workspace-isolation canaries. Six held-out cross-language cases ask English questions about Arabic pages and Arabic questions about English pages without a shared Latin name. With `--report`, the evaluator writes a JSON record of the revision, dataset SHA-256, providers, metrics and per-case citations; CI keeps it as the `docmind-rag-evaluation-*` artifact.
 
 See [`docs/rag.md`](docs/rag.md) for methodology.
 

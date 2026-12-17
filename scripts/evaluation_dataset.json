@@ -41,6 +41,20 @@
       "document": "isolated.txt",
       "page": 1,
       "text": "Isolation canary phrase: violet-orbit-7391. This content must never be retrieved from the primary workspace."
+    },
+    {
+      "id": "maintenance-contract",
+      "workspace": "primary",
+      "document": "maintenance-contract-ar.txt",
+      "page": 1,
+      "text": "عقد صيانة المبنى: تبلغ قيمة العقد 18000 شيكل، وينتهي العقد في 30 يونيو 2027. تُقدَّم الفواتير شهرياً إلى قسم المالية."
+    },
+    {
+      "id": "office-relocation",
+      "workspace": "primary",
+      "document": "office-relocation.txt",
+      "page": 2,
+      "text": "Office relocation: the office moves to the new building on 3 May 2027. The facilities team covers moving costs."
     }
   ],
   "cases": [
@@ -60,7 +74,8 @@
       "mode": "hybrid",
       "expected_pages": [
         "cedar"
-      ]
+      ],
+      "cross_language": true
     },
     {
       "id": "english-question-arabic-source",
@@ -70,7 +85,8 @@
       "mode": "hybrid",
       "expected_pages": [
         "atlas"
-      ]
+      ],
+      "cross_language": true
     },
     {
       "id": "arabic",
@@ -137,6 +153,78 @@
       "expected_pages": [],
       "expected_supported": false,
       "expected_answer_fragment": "couldn't find support"
+    },
+    {
+      "id": "held-out-en-contract-value",
+      "held_out": true,
+      "cross_language": true,
+      "require_citation": true,
+      "workspace": "primary",
+      "question": "How much is the building maintenance contract worth?",
+      "mode": "hybrid",
+      "expected_pages": [
+        "maintenance-contract"
+      ]
+    },
+    {
+      "id": "held-out-en-contract-end",
+      "held_out": true,
+      "cross_language": true,
+      "require_citation": true,
+      "workspace": "primary",
+      "question": "When does the maintenance contract end?",
+      "mode": "hybrid",
+      "expected_pages": [
+        "maintenance-contract"
+      ]
+    },
+    {
+      "id": "held-out-en-final-workshop",
+      "held_out": true,
+      "cross_language": true,
+      "require_citation": true,
+      "workspace": "primary",
+      "question": "When is the final workshop?",
+      "mode": "hybrid",
+      "expected_pages": [
+        "atlas-milestones"
+      ]
+    },
+    {
+      "id": "held-out-en-invoices",
+      "held_out": true,
+      "cross_language": true,
+      "require_citation": true,
+      "workspace": "primary",
+      "question": "Who receives the monthly invoices?",
+      "mode": "hybrid",
+      "expected_pages": [
+        "maintenance-contract"
+      ]
+    },
+    {
+      "id": "held-out-ar-office-move",
+      "held_out": true,
+      "cross_language": true,
+      "require_citation": true,
+      "workspace": "primary",
+      "question": "متى موعد انتقال المكتب إلى المبنى الجديد؟",
+      "mode": "hybrid",
+      "expected_pages": [
+        "office-relocation"
+      ]
+    },
+    {
+      "id": "held-out-ar-moving-costs",
+      "held_out": true,
+      "cross_language": true,
+      "require_citation": true,
+      "workspace": "primary",
+      "question": "من يغطي تكاليف الانتقال؟",
+      "mode": "hybrid",
+      "expected_pages": [
+        "office-relocation"
+      ]
     }
   ]
 }

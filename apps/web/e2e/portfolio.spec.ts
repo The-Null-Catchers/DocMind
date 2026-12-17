@@ -70,6 +70,10 @@ test("synthetic portfolio demo: Arabic scan, citations, table and JSON", async (
   expect(ocrPage.ocr_used).toBe(true);
   expect(ocrPage.text).toMatch(/[\u0621-\u064A]{3,}/);
   expect(ocrPage.text).toContain("42000");
+  await writeFile(
+    testInfo.outputPath("portfolio-ocr.json"),
+    JSON.stringify({ fixture: "atlas-scan.pdf", page_number: 2, ...ocrPage }, null, 2) + "\n",
+  );
 
   await page.getByText("atlas-scan", { exact: true }).click();
   const chat = page.getByPlaceholder("Ask about this document…");
@@ -105,7 +109,10 @@ test("synthetic portfolio demo: Arabic scan, citations, table and JSON", async (
   expect(extraction.data).toEqual({ project: "Atlas", approved_budget_ils: 42000 });
   expect(extraction.sources).toContainEqual(expect.objectContaining({ document_id: recordId, page_number: 1 }));
 
-  await writeFile(testInfo.outputPath("portfolio-extraction.json"), JSON.stringify(extraction, null, 2) + "\n");
+  await writeFile(
+    testInfo.outputPath("portfolio-extraction.json"),
+    JSON.stringify({ fixture: "atlas-record.txt", ...extraction }, null, 2) + "\n",
+  );
 
   const isolated = await request.post(`${api}/conversations`, {
     headers,

@@ -30,3 +30,6 @@ storage/
 *.db
 
 *.tsbuildinfo
+
+# Generated evaluation evidence (CI uploads it as an artifact)
+evidence/

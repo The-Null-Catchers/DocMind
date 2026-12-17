@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from ..ai.providers import EmbeddingProvider, get_embedding_provider
 from ..models import Document, DocumentChunk, DocumentTag, Embedding
+from .lexicon import concept_set, content_terms, surface_forms
 
 
 @dataclass(frozen=True)
@@ -37,37 +38,14 @@ def _cosine(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b, strict=True)) / denom
 
 
-_BILINGUAL_TERMS = (
-    ("budget", "ميزانية", "الميزانية"),
-    ("training", "تدريب", "التدريب"),
-)
-_TERM_VARIANTS = {term: variants for variants in _BILINGUAL_TERMS for term in variants}
-_QUESTION_WORDS = frozenset({"a", "an", "for", "is", "of", "the", "what", "when", "ما", "متى", "هي"})
-
-
-def _tokens(value: str) -> list[str]:
-    return re.findall(r"\w+", value.casefold())
-
-
-def _query_terms(query: str) -> list[str]:
-    terms = _tokens(query)
-    return [term for term in terms if term not in _QUESTION_WORDS] or terms
-
-
-def _canonical_terms(terms: list[str]) -> set[str]:
-    return {_TERM_VARIANTS.get(term, (term,))[0] for term in terms}
-
-
 def _keyword_score(query: str, value: str, exact_phrase: bool) -> float:
     q = re.sub(r"\s+", " ", query.casefold()).strip()
-    haystack = re.sub(r"\s+", " ", value.casefold())
     if exact_phrase:
-        return 1.0 if q in haystack else 0.0
-    terms = _canonical_terms(_query_terms(q))
+        return 1.0 if q in re.sub(r"\s+", " ", value.casefold()) else 0.0
+    terms = concept_set(q, drop_stopwords=True)
     if not terms:
         return 0.0
-    text_terms = _canonical_terms(_tokens(haystack))
-    return len(terms & text_terms) / len(terms)
+    return len(terms & concept_set(value, drop_stopwords=False)) / len(terms)
 
 
 class RetrievalService:
@@ -179,11 +157,9 @@ class RetrievalService:
                 )
 
         if mode == "hybrid":
-            query_terms = list(dict.fromkeys(_query_terms(query)))[:8]
+            query_terms = list(dict.fromkeys(content_terms(query)))[:8]
             terms = list(dict.fromkeys(
-                variant
-                for term in query_terms
-                for variant in _TERM_VARIANTS.get(term, (term,))
+                form for term in query_terms for form in surface_forms(term)
             ))
             if terms:
                 lexical_statement = (

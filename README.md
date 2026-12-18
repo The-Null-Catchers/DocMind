@@ -248,8 +248,20 @@ GitHub Actions validates:
 
 No paid provider keys are used.
 
+## Tests and limits
+
+| Check | Covers |
+| --- | --- |
+| `pytest` (services/api) | Auth and sessions, workspace and library security, retrieval never crossing workspaces, citations, processing retries without duplicate chunks, extraction, exports |
+| `scripts/evaluate_rag.py` | The retrieval and citation gate on synthetic English, Arabic and cross-language cases, abstention and isolation canaries; the report records revision, dataset hash and providers |
+| Playwright (`apps/web/e2e`) | The grounded document workflow, and the portfolio demo: Arabic scan OCR, page citations, a table, JSON extraction, abstention and a cross-workspace request refused |
+| Flutter | Analyze, unit tests and release builds |
+
+All of these run in CI with deterministic providers and no paid keys. Limits: metrics describe DocMind's pipeline with hash embeddings and a mock generator, not the quality of a real model; cross-language matching relies on a lexical glossary; the integrations listed below are not built; no license has been chosen. The [case study](docs/case-study.md) explains two design decisions and a cross-language citation failure.
+
 ## Documentation
 
+- [Engineering case study](docs/case-study.md)
 - [Architecture](docs/architecture.md)
 - [RAG](docs/rag.md)
 - [Document processing](docs/document-processing.md)

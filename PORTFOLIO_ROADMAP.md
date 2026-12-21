@@ -36,11 +36,11 @@ Verified checkpoint: [PR #38](https://github.com/The-Null-Catchers/DocMind/pull/
 
 - [ ] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures.
 - [ ] The demo tells one complete story with a defined user, problem, and saved result.
-- [ ] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved.
+- [x] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved. *(Browser and API suites cover the grounded workflow, unsupported questions and cross-workspace refusal; the evaluation gate covers citation failures.)*
 - [ ] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data.
 - [ ] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture.
-- [ ] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
-- [ ] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure.
+- [x] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
+- [x] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure. *(See the [case study](docs/case-study.md): server-side citation resolution, deterministic providers, and the cross-language citation failure.)*
 - [ ] Release evidence records the commit SHA, CI, prerequisites, and limits. Performance data includes workload, hardware, and method.
 - [ ] Licensing and contributor attribution are settled before distribution. Choose the license for each repository individually.
 

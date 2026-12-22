@@ -1,10 +1,12 @@
 FROM node:22-alpine AS deps
-WORKDIR /app
+# Build outside /app: with the project root at /app, Next.js 15 emits no CSS
+# (its app/ directory would sit at /app/app). The runtime stage can use /app.
+WORKDIR /web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 FROM node:22-alpine AS build
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+WORKDIR /web
+COPY --from=deps /web/node_modules ./node_modules
 COPY apps/web .
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
@@ -12,6 +14,6 @@ RUN npm run build
 FROM node:22-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /web/.next/standalone ./
+COPY --from=build /web/.next/static ./.next/static
 CMD ["node", "server.js"]

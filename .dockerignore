@@ -1,0 +1,12 @@
+# Keep host-installed dependencies and build output out of image builds;
+# each Dockerfile installs and builds inside the image.
+**/node_modules
+**/.next
+**/test-results
+**/playwright-report
+**/.venv
+**/__pycache__
+.git
+.env
+apps/mobile/build
+apps/mobile/.dart_tool

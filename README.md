@@ -97,6 +97,8 @@ See [`docs/local-ai.md`](docs/local-ai.md).
 
 Run the [synthetic demo](docs/portfolio-demo.md) to upload an Arabic scan, follow a page citation, compare a budget table, and verify extracted JSON.
 
+A [61-second recording](docs/demo/docmind-demo-run.mp4) of both browser tests shows an English question answered with a page citation, then an Arabic question about a scanned document citing page 2 and a CSV table. Title cards name what the same tests check without showing it (JSON extraction, the no-support answer, the cross-workspace refusal). It was recorded on 2026-12-22 at `3601bb2` (the web-image CSS fix, merged to main as `b1c44cf` with the same tree) in Chromium 159 against the Docker Compose stack under rootless Podman, with the deterministic mock providers. All accounts and documents are synthetic, and every frame was reviewed. `E2E_RECORD=1 npx playwright test` in `apps/web` records it again (local only).
+
 ## API development
 
 ```bash

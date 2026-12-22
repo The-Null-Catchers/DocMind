@@ -1,7 +1,7 @@
 import { expect, test, type APIResponse } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 
-test.use({ video: "on" });
+test.use({ video: process.env.E2E_RECORD === "1" ? { mode: "on", size: { width: 1280, height: 720 } } : "on" });
 
 const fixture = (name: string) => `e2e/fixtures/${name}`;
 

@@ -1,5 +1,6 @@
 import { expect, test, type APIResponse } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
+import { evidence } from "./evidence";
 
 test.use({ video: process.env.E2E_RECORD === "1" ? { mode: "on", size: { width: 1280, height: 720 } } : "on" });
 
@@ -85,12 +86,14 @@ test("synthetic portfolio demo: Arabic scan, citations, table and JSON", async (
   await expect(page).toHaveURL(/[?&]page=2(?:&|$)/);
   await expect(page.locator('.react-pdf__Page[data-page-number="2"] canvas')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("portfolio-arabic-citation.png") });
+  await evidence(page, "04-arabic-scan-citation");
 
   const tableId = await upload("project-budgets.csv", "text/csv");
   await page.goto(`/app/documents/${tableId}`);
   await expect(page.getByRole("row").filter({ hasText: "Atlas" })).toContainText("42000");
   await expect(page.getByRole("row").filter({ hasText: "Cedar" })).toContainText("30000");
   await page.screenshot({ path: testInfo.outputPath("portfolio-budget-table.png") });
+  await evidence(page, "05-budget-table");
 
   const recordId = await upload("atlas-record.txt", "text/plain");
   const extraction = await json<{ data: unknown; sources: unknown[] }>(

@@ -99,6 +99,17 @@ Run the [synthetic demo](docs/portfolio-demo.md) to upload an Arabic scan, follo
 
 A [61-second recording](docs/demo/docmind-demo-run.mp4) of both browser tests shows an English question answered with a page citation, then an Arabic question about a scanned document citing page 2 and a CSV table. Title cards name what the same tests check without showing it (JSON extraction, the no-support answer, the cross-workspace refusal). It was recorded on 2026-12-22 at `3601bb2` (the web-image CSS fix, merged to main as `b1c44cf` with the same tree) in Chromium 159 against the Docker Compose stack under rootless Podman, with the deterministic mock providers. All accounts and documents are synthetic, and every frame was reviewed. `E2E_RECORD=1 npx playwright test` in `apps/web` records it again (local only).
 
+Screenshots from the same two tests, captured on 2026-12-22 at `14bd6db` in Chromium 159 (1280×720) with synthetic data. `E2E_SCREENSHOTS=<dir> npx playwright test` in `apps/web` captures them again (local only).
+
+| | |
+|---|---|
+| ![Documents list with the uploaded PDF processed and Ready](docs/demo/screenshots/01-documents-ready.png) | ![Answer citing page 1, with the cited passage highlighted in the viewer](docs/demo/screenshots/02-cited-answer.png) |
+| Upload finished: the PDF is processed and Ready. | The answer cites page 1; opening the source highlights the passage. |
+| ![Explain on a selected passage, verified against page 1](docs/demo/screenshots/03-explain-verified.png) | ![Arabic question about a scanned PDF, citing page 2](docs/demo/screenshots/04-arabic-scan-citation.png) |
+| Explain on a selection is verified against page 1. | An Arabic question about an OCR-scanned PDF cites page 2. |
+| ![CSV budget table extracted as rows](docs/demo/screenshots/05-budget-table.png) | |
+| A CSV budget table extracted as rows. | |
+
 ## API development
 
 ```bash

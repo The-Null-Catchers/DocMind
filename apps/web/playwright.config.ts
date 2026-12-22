@@ -11,6 +11,10 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
+    // E2E_RECORD=1 (local only, never CI) records every test and slows each action so the steps are visible.
+    ...(process.env.E2E_RECORD === "1"
+      ? { video: { mode: "on" as const, size: { width: 1280, height: 720 } }, launchOptions: { slowMo: 1000 } }
+      : {}),
   },
   projects: [
     {

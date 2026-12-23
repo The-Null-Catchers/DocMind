@@ -35,7 +35,7 @@ Verified checkpoint: [PR #38](https://github.com/The-Null-Catchers/DocMind/pull/
 ## Portfolio acceptance checklist
 
 - [ ] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures.
-- [ ] The demo tells one complete story with a defined user, problem, and saved result.
+- [x] The demo tells one complete story with a defined user, problem, and saved result. *(See [the story](docs/portfolio-demo.md#the-story); the browser test checks the saved Markdown export.)*
 - [x] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved. *(Browser and API suites cover the grounded workflow, unsupported questions and cross-workspace refusal; the evaluation gate covers citation failures.)*
 - [x] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data. *(Generated fixtures and `example.com` accounts; the [recording](docs/demo/docmind-demo-run.mp4) was reviewed frame by frame.)*
 - [x] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture. *(Five [screenshots](docs/demo/screenshots/) and a 61 s [recording](docs/demo/docmind-demo-run.mp4); the README names the revisions.)*

@@ -95,6 +95,29 @@ test("synthetic portfolio demo: Arabic scan, citations, table and JSON", async (
   await page.screenshot({ path: testInfo.outputPath("portfolio-budget-table.png") });
   await evidence(page, "05-budget-table");
 
+  // The saved result: export the Arabic conversation as Markdown and check that the citation survives.
+  await page.goto("/app/exports");
+  await expect(page.getByRole("heading", { name: "Exports", exact: true, level: 1 })).toBeVisible();
+  await page.getByRole("combobox", { name: "Source type", exact: true }).selectOption("chat");
+  await page.getByRole("combobox", { name: "Source", exact: true }).selectOption({ label: "Ask · atlas-scan" });
+  await page.getByRole("combobox", { name: "Format", exact: true }).selectOption("chat_markdown");
+  await page.getByRole("button", { name: "Queue export" }).click();
+  const downloadButton = page.getByRole("button", { name: "Download", exact: true }).first();
+  await expect(downloadButton).toBeVisible({ timeout: 60_000 });
+  await evidence(page, "06-saved-export");
+  // With object storage the button opens a signed link; otherwise the app streams the file from the API.
+  const pendingLink = page.waitForResponse((response) => /\/exports\/[^/]+\/download-url$/.test(response.url()));
+  await downloadButton.click();
+  const linkResponse = await pendingLink;
+  const { url } = await json<{ url: string }>(linkResponse);
+  const fileUrl = /^https?:\/\//i.test(url) ? url : linkResponse.url().replace(/download-url$/, "file");
+  const file = await request.get(fileUrl, { headers: /^https?:\/\//i.test(url) ? {} : headers });
+  expect(file.ok(), `${fileUrl} returned HTTP ${file.status()}`).toBeTruthy();
+  const saved = await file.text();
+  await writeFile(testInfo.outputPath("portfolio-saved-answer.md"), saved);
+  expect(saved).toContain("ما الميزانية المعتمدة لمشروع ATLAS؟");
+  expect(saved).toMatch(new RegExp(`\\[1\\] document=${scanId} page=2 — [\\s\\S]*?42000`));
+
   const recordId = await upload("atlas-record.txt", "text/plain");
   const extraction = await json<{ data: unknown; sources: unknown[] }>(
     await request.post(`${api}/extract`, {

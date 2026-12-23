@@ -30,19 +30,19 @@ Verified checkpoint: [PR #38](https://github.com/The-Null-Catchers/DocMind/pull/
 
 1. [x] Check page ranking for the English budget question against the Arabic Atlas document. Keep fixture text and provider constant, confirm the budget cites page 2, and confirm the training question still cites page 3. Verified by [PR #39](https://github.com/The-Null-Catchers/DocMind/pull/39); CI passed on the tested revision.
 2. [x] Test an unsupported question in a populated workspace with unrelated documents. Require an explicit abstention, zero citations, and continued workspace isolation. The mandatory evaluation gate is in [PR #38](https://github.com/The-Null-Catchers/DocMind/pull/38), and the browser regression is in [PR #39](https://github.com/The-Null-Catchers/DocMind/pull/39).
-3. [ ] Link evaluation and recording evidence to a release. Record the provider, fixture data, and reproduction steps, and settle licensing before distribution.
+3. [ ] Link evaluation and recording evidence to a release. Record the provider, fixture data, and reproduction steps, and settle licensing before distribution. *(Provider, fixtures, reproduction and licensing are now recorded in the [December 2026 evidence checkpoint](docs/release-evidence-20261223.md); what remains is tagging a release at a verified revision.)*
 
 ## Portfolio acceptance checklist
 
-- [ ] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures.
+- [x] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures. *(A fresh clone of `7be0972` reproduced the stack, browser tests and evaluation from the docs alone on 2026-12-23; the gaps it found were fixed in [#49](https://github.com/The-Null-Catchers/DocMind/pull/49).)*
 - [x] The demo tells one complete story with a defined user, problem, and saved result. *(See [the story](docs/portfolio-demo.md#the-story); the browser test checks the saved Markdown export.)*
 - [x] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved. *(Browser and API suites cover the grounded workflow, unsupported questions and cross-workspace refusal; the evaluation gate covers citation failures.)*
 - [x] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data. *(Generated fixtures and `example.com` accounts; the [recording](docs/demo/docmind-demo-run.mp4) was reviewed frame by frame.)*
 - [x] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture. *(Five [screenshots](docs/demo/screenshots/) and a 61 s [recording](docs/demo/docmind-demo-run.mp4); the README names the revisions.)*
 - [x] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
 - [x] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure. *(See the [case study](docs/case-study.md): server-side citation resolution, deterministic providers, and the cross-language citation failure.)*
-- [ ] Release evidence records the commit SHA, CI, prerequisites, and limits. Performance data includes workload, hardware, and method.
-- [ ] Licensing and contributor attribution are settled before distribution. Choose the license for each repository individually.
+- [x] Release evidence records the commit SHA, CI, prerequisites, and limits. Performance data includes workload, hardware, and method. *(See the [December 2026 evidence checkpoint](docs/release-evidence-20261223.md).)*
+- [x] Licensing and contributor attribution are settled before distribution. Choose the license for each repository individually. *([AGPL-3.0](LICENSE), matching PyMuPDF's license; attribution is in the README's License section.)*
 
 A hosted demo is optional. Code execution, server administration, and secret management can be demonstrated through a recording and a reproducible isolated environment. Keep public demo access scoped to the activities it needs.
 

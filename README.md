@@ -300,6 +300,7 @@ All of these run in CI with deterministic providers and no paid keys. Limits: me
 - [Security](docs/security.md)
 - [Local AI](docs/local-ai.md)
 - [Deployment](docs/deployment.md)
+- [Release evidence, December 2026](docs/release-evidence-20261223.md)
 
 ## Remaining production integrations
 
@@ -307,7 +308,11 @@ The core product is implemented. Deployment-specific integrations that can be ad
 
 ## License
 
-Add the desired open-source or source-available license before redistribution.
+DocMind is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`), covering the API, worker, web app and mobile app in this repository. If you run a modified version as a network service, the AGPL requires you to offer its users the corresponding source.
+
+The API uses [PyMuPDF](https://pymupdf.readthedocs.io/) to render PDF pages for OCR and to write PDF exports. PyMuPDF is itself available under the AGPL-3.0 (or a commercial license from Artifex), which is one reason this project uses the AGPL. Other dependencies keep their own licenses.
+
+All commits are by the repository owner; some carry a `Co-Authored-By` trailer for the AI assistant used to write them.
 
 ## Portfolio roadmap
 

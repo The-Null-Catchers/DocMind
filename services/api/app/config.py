@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     storage_backend: str = "local"
     storage_local_dir: str = "./storage"
     s3_endpoint_url: str | None = None
+    # Endpoint browsers use for signed download links; defaults to s3_endpoint_url.
+    s3_public_endpoint_url: str | None = None
     s3_access_key: str | None = None
     s3_secret_key: str | None = None
     s3_bucket: str = "docmind"

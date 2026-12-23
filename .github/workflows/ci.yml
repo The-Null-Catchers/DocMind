@@ -187,6 +187,7 @@ jobs:
           path: |
             apps/web/test-results/**/portfolio-*.png
             apps/web/test-results/**/portfolio-*.json
+            apps/web/test-results/**/portfolio-*.md
             apps/web/test-results/portfolio-manifest.json
             apps/web/test-results/**/video.webm
           if-no-files-found: error

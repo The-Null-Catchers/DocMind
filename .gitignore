@@ -33,3 +33,6 @@ storage/
 
 # Generated evaluation evidence (CI uploads it as an artifact)
 evidence/
+
+# Local port overrides (see README, "Run locally")
+docker-compose.override.yml

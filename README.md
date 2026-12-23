@@ -65,10 +65,27 @@ docker-compose.yml
 
 ### Docker — recommended
 
+Prerequisites: Docker with Compose v2 (rootless Podman with `docker compose` also works), Node 22 for the browser tests, and Python 3.12 for the retrieval evaluation.
+
 ```bash
 cp .env.example .env
 docker compose up -d --build
+curl -fsS http://localhost:8000/ready   # wait until this returns HTTP 200 before running tests
 ```
+
+The first build takes several minutes. If port 8000 is already taken, publish the API on another port with an override file, then use `http://localhost:8010` wherever this README says port 8000:
+
+```yaml
+# docker-compose.override.yml
+services:
+  api:
+    ports: !override ["8010:8000"]
+  web:
+    build:
+      args: {NEXT_PUBLIC_API_URL: http://localhost:8010/api/v1}
+```
+
+Set `PUBLIC_API_URL=http://localhost:8010` in `.env` as well.
 
 Services:
 

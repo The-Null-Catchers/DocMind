@@ -64,9 +64,19 @@ class S3Storage(StorageProvider):
     def __init__(self):
         s = get_settings()
         self.bucket = s.s3_bucket
-        self.client = boto3.client(
+        self.client = self._client(s.s3_endpoint_url)
+        # The API reaches storage on an internal address (http://minio:9000 under Compose) that
+        # browsers cannot resolve. Signed links are signed for the public endpoint instead; signing
+        # makes no network call, and the signature then matches the host the browser requests.
+        public = s.s3_public_endpoint_url
+        self.signing_client = self._client(public) if public and public != s.s3_endpoint_url else self.client
+
+    @staticmethod
+    def _client(endpoint_url: str | None):
+        s = get_settings()
+        return boto3.client(
             "s3",
-            endpoint_url=s.s3_endpoint_url,
+            endpoint_url=endpoint_url,
             aws_access_key_id=s.s3_access_key,
             aws_secret_access_key=s.s3_secret_key,
             region_name=s.s3_region,
@@ -84,7 +94,7 @@ class S3Storage(StorageProvider):
         self.client.delete_object(Bucket=self.bucket, Key=key)
 
     def signed_get_url(self, key: str, expires_seconds: int = 300) -> str:
-        url = self.client.generate_presigned_url(
+        url = self.signing_client.generate_presigned_url(
             "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=expires_seconds
         )
         return str(url)
